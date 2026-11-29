@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.srf.smartime.ui.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+
+    <!-- 显式声明 isAsciiCapable="true" 且不使用裸 vector subtype 图标，避免华为鸿蒙在密码/搜索框强制切回系统键盘 -->
+    <subtype
+        android:imeSubtypeLocale="zh_CN"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:label="@string/subtype_zh_cn" />
+
+    <subtype
+        android:imeSubtypeLocale="en_US"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:label="@string/subtype_en_us" />
+
+</input-method>

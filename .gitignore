@@ -1,0 +1,26 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/*/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.keystore
+*.jks
+*.pem
+*.key
+.env
+.env.*
+servers.json
+.easy-publish.json
+tools/raw_dicts/
+
+# 显式保留仓库构建脚本与内置离线词库（覆盖本机全局 .gitignore_global）
+!gradlew.bat
+!app/src/main/assets/dict/*.tsv
+!ime-engine/src/test/resources/dict/*.tsv

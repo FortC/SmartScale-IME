@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">灵犀小屏输入法</string>
+    <string name="ime_name">灵犀小屏输入法 (SmartScale)</string>
+    <string name="subtype_zh_cn">中文智能缩放 26 键</string>
+    <string name="subtype_en_us">English SmartScale</string>
+
+    <string name="title_sticker_manager">本地无限表情包库</string>
+    <string name="title_diy_studio">DIY 表情包工坊</string>
+
+    <string name="step_enable_ime">1. 去系统设置启用「灵犀小屏输入法」</string>
+    <string name="step_switch_ime">2. 切换当前输入法为灵犀小屏</string>
+    <string name="test_box_hint">点这里试试打字：例如输入 n、ni、nihao、jintian，观察键位动态放大与词库联想…</string>
+    <string name="mode_hybrid">双效推荐：温和视觉放大 + 扩大隐形热区（保肌肉记忆）</string>
+    <string name="mode_elastic">明显弹性变形：高概率键变宽、低概率键变窄（视觉最直观）</string>
+    <string name="mode_subtle">克制热区模式：键位几乎不动，仅高亮 + 隐形热区防误触</string>
+
+    <string name="sticker_sent">已发送表情包</string>
+    <string name="sticker_fallback_share">当前输入框不支持直发图片，已唤起分享发送</string>
+    <string name="sticker_empty">当前分类暂无表情包，点击右上角「+ 导入」或「DIY 制作」添加</string>
+    <string name="otp_listener_label">灵犀验证码智能识别</string>
+</resources>

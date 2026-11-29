@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F8FAFC"
+    android:orientation="vertical">
+
+    <!-- 顶栏 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/primary"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:id="@+id/btn_diy_back"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="6dp"
+            android:text="返回"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/title_diy_studio"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_diy_undo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:padding="6dp"
+            android:text="撤销"
+            android:textColor="#DBEAFE"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btn_diy_save"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="#FFFFFF"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="保存入库"
+            android:textColor="@color/primary_dark"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 交互画布预览区 -->
+    <com.srf.smartime.diy.DiyCanvasView
+        android:id="@+id/diy_canvas_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- 操作提示 -->
+    <TextView
+        android:id="@+id/tv_diy_tip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#EFF6FF"
+        android:gravity="center"
+        android:padding="5dp"
+        android:text="单指拖动文字/贴纸，双指缩放旋转；可拍多帧一键合成动态 GIF"
+        android:textColor="#1E40AF"
+        android:textSize="11.5sp" />
+
+    <!-- 多帧动态 GIF 录制条 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#F8FAFC"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="4dp">
+
+        <Button
+            android:id="@+id/btn_capture_gif_frame"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1.5"
+            android:backgroundTint="#7C3AED"
+            android:padding="0dp"
+            android:text="+ 拍当前画面为 GIF 帧 (0 帧)"
+            android:textColor="#FFFFFF"
+            android:textSize="11.5sp" />
+
+        <Button
+            android:id="@+id/btn_gif_speed"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="0.7"
+            android:backgroundTint="#EDE9FE"
+            android:padding="0dp"
+            android:text="速度:中"
+            android:textColor="#5B21B6"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btn_clear_gif_frames"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="0.6"
+            android:backgroundTint="#E2E8F0"
+            android:padding="0dp"
+            android:text="清空帧"
+            android:textColor="#334155"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- 底部工具区 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFFFF"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <!-- 颜色选择 + 大小调节 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="8dp">
+
+            <HorizontalScrollView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/ll_color_palette"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <SeekBar
+                android:id="@+id/sb_diy_size"
+                android:layout_width="110dp"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="35" />
+        </LinearLayout>
+
+        <!-- 功能按钮排 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingBottom="6dp">
+
+            <Button
+                android:id="@+id/btn_pick_photo"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="#E2E8F0"
+                android:text="相册选图"
+                android:textColor="#0F172A"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btn_cycle_bg"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="#E2E8F0"
+                android:text="纯色底"
+                android:textColor="#0F172A"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btn_cycle_crop"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:backgroundTint="#DBEAFE"
+                android:text="裁剪:1:1"
+                android:textColor="#1D4ED8"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 功能按钮排 2 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_add_text"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/primary"
+                android:text="+ 加字"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btn_add_stamp"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="#0EA5E9"
+                android:text="+ 贴纸"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btn_toggle_doodle"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="#E2E8F0"
+                android:text="涂鸦:关"
+                android:textColor="#0F172A"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btn_delete_layer"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="0.85"
+                android:backgroundTint="#FEE2E2"
+                android:text="删图层"
+                android:textColor="#B91C1C"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

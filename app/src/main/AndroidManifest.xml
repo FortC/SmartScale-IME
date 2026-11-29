@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 仅申请普通震动权限，零敏感权限，确保通过华为鸿蒙纯净模式与各大厂商安全审查 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:name=".SmartImeApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="false"
+        android:theme="@style/Theme.SmartScaleIME">
+
+        <!-- 主设置与实时体验页 -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 无限制本地表情包管理页 -->
+        <activity
+            android:name=".ui.StickerManagerActivity"
+            android:exported="false"
+            android:label="@string/title_sticker_manager"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- DIY 表情包制作工坊 -->
+        <activity
+            android:name=".diy.DiyStickerActivity"
+            android:exported="false"
+            android:label="@string/title_diy_studio"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustPan" />
+
+        <!-- 核心输入法服务（兼容 Android 8~15 与华为鸿蒙 HarmonyOS 2/3/4） -->
+        <service
+            android:name=".ime.SmartInputMethodService"
+            android:directBootAware="false"
+            android:exported="true"
+            android:label="@string/ime_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+
+        <!-- 通知监听服务（免 READ_SMS 权限识别短信/微信/银行验证码，符合鸿蒙安全策略） -->
+        <service
+            android:name=".otp.OtpNotificationListenerService"
+            android:exported="true"
+            android:label="@string/otp_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- CommitContent 表情包发送 FileProvider -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.stickerprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

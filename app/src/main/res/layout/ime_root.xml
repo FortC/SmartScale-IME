@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ime_root_container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/kb_bg"
+    android:orientation="vertical">
+
+    <!-- 顶栏：验证码胶囊 + 算式胶囊 + 拼音/九宫格/手写预览 + 候选/词组联想 + 讯飞风高清矢量功能工具条 -->
+    <com.srf.smartime.ime.CandidateBarView
+        android:id="@+id/candidate_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- 主体区：26键动态缩放 / 九宫格拼音 / 离线笔锋手写板 / 功能中心 / 多行候选 / 表情包 / 剪贴板 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.srf.smartime.ime.DynamicKeyboardView
+            android:id="@+id/dynamic_keyboard_view"
+            android:layout_width="match_parent"
+            android:layout_height="248dp" />
+
+        <com.srf.smartime.ime.T9KeyboardView
+            android:id="@+id/t9_keyboard_view"
+            android:layout_width="match_parent"
+            android:layout_height="248dp"
+            android:visibility="gone" />
+
+        <com.srf.smartime.ime.HandwritingPadView
+            android:id="@+id/handwriting_pad_view"
+            android:layout_width="match_parent"
+            android:layout_height="248dp"
+            android:visibility="gone" />
+
+        <com.srf.smartime.ime.FeatureHubPanel
+            android:id="@+id/feature_hub_panel"
+            android:layout_width="match_parent"
+            android:layout_height="268dp"
+            android:visibility="gone" />
+
+        <com.srf.smartime.ime.CandidateExpandPanel
+            android:id="@+id/candidate_expand_panel"
+            android:layout_width="match_parent"
+            android:layout_height="268dp"
+            android:visibility="gone" />
+
+        <com.srf.smartime.ime.StickerKeyboardPanel
+            android:id="@+id/sticker_panel"
+            android:layout_width="match_parent"
+            android:layout_height="268dp"
+            android:visibility="gone" />
+
+        <com.srf.smartime.ime.ClipboardKeyboardPanel
+            android:id="@+id/clipboard_panel"
+            android:layout_width="match_parent"
+            android:layout_height="268dp"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+</LinearLayout>

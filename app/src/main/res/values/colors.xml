@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#2563EB</color>
+    <color name="primary_dark">#1D4ED8</color>
+    <color name="primary_container">#DBEAFE</color>
+    <color name="accent">#0EA5E9</color>
+    <color name="surface_bg">#F8FAFC</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="divider">#E2E8F0</color>
+
+    <!-- 键盘默认浅色主题 -->
+    <color name="kb_bg">#E9EEF5</color>
+    <color name="kb_key_bg">#FFFFFF</color>
+    <color name="kb_key_pressed">#CBD5E1</color>
+    <color name="kb_key_boosted">#EFF6FF</color>
+    <color name="kb_key_boosted_stroke">#3B82F6</color>
+    <color name="kb_key_action_bg">#D4DCE7</color>
+    <color name="kb_key_text">#0F172A</color>
+    <color name="kb_key_text_muted">#94A3B8</color>
+    <color name="kb_candidate_bg">#F8FAFC</color>
+</resources>
