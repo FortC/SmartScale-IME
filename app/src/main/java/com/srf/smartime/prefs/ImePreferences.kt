@@ -3,6 +3,7 @@ package com.srf.smartime.prefs
 import android.content.Context
 import android.content.SharedPreferences
 import com.srf.engine.keyboard.ScaleMode
+import java.util.UUID
 
 /**
  * 输入法全局偏好配置（使用标准 SharedPreferences，Android 8~15 全兼容且实时生效）。
@@ -122,6 +123,29 @@ class ImePreferences(context: Context) {
         get() = prefs.getBoolean(KEY_SMOOTH_MOTION, true)
         set(value) = prefs.edit().putBoolean(KEY_SMOOTH_MOTION, value).apply()
 
+    /** 本地随机匿名灰度更新标识（仅用于计算 0~99 灰度分组，不采集任何硬件/设备 ID） */
+    val anonymousUpdateClientId: String
+        get() {
+            val existing = prefs.getString(KEY_UPDATE_CLIENT_ID, null)
+            if (!existing.isNullOrBlank()) return existing
+            val generated = UUID.randomUUID().toString()
+            prefs.edit().putString(KEY_UPDATE_CLIENT_ID, generated).apply()
+            return generated
+        }
+
+    /** 启动主界面时是否静默检查灰度更新（仅主 App 生效，输入法键盘服务本体始终 100% 离线） */
+    var enableAutoUpdateCheck: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_UPDATE_CHECK, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_UPDATE_CHECK, value).apply()
+
+    var lastUpdateCheckTimeMs: Long
+        get() = prefs.getLong(KEY_LAST_UPDATE_CHECK_MS, 0L)
+        set(value) = prefs.edit().putLong(KEY_LAST_UPDATE_CHECK_MS, value).apply()
+
+    var updateChannel: String
+        get() = prefs.getString(KEY_UPDATE_CHANNEL, "stable").orEmpty().ifBlank { "stable" }
+        set(value) = prefs.edit().putString(KEY_UPDATE_CHANNEL, value).apply()
+
     fun cycleInputLayoutMode(): InputLayoutMode {
         val next = inputLayoutMode.next()
         inputLayoutMode = next
@@ -191,5 +215,9 @@ class ImePreferences(context: Context) {
         const val KEY_FUZZY_PINYIN = "enable_fuzzy_pinyin"
         const val KEY_TYPO_CORRECTION = "enable_typo_correction"
         const val KEY_SMOOTH_MOTION = "enable_smooth_motion"
+        const val KEY_UPDATE_CLIENT_ID = "anonymous_update_client_id"
+        const val KEY_AUTO_UPDATE_CHECK = "enable_auto_update_check"
+        const val KEY_LAST_UPDATE_CHECK_MS = "last_update_check_ms"
+        const val KEY_UPDATE_CHANNEL = "update_channel"
     }
 }

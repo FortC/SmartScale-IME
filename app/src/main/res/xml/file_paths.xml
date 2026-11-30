@@ -12,4 +12,8 @@
     <cache-path
         name="share_cache"
         path="shared_stickers/" />
+    <!-- 灰度更新安装包下载与校验缓存目录 -->
+    <cache-path
+        name="apk_updates"
+        path="updates/" />
 </paths>

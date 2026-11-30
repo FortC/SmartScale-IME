@@ -12,8 +12,8 @@ android {
         // Android 8.0+ (API 26) 覆盖近 7-8 年绝大多数机型，不依赖 Android 13/14/15 激进新特性
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = (project.findProperty("version") as String?) ?: "1.0.0"
+        versionCode = 2
+        versionName = (project.findProperty("version") as String?) ?: "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Added
+- **接入自建发布平台灰度更新能力（DownloadCenter v0.2）**：
+  - 在 `:ime-engine` 新增纯 Kotlin 灰度协议库 `GrayUpdateProtocol`（确定性匿名分组 `cohort_bucket` 0–99 与服务端逐位一致、SemVer 比对与只读 HTTPS 通道路由）。
+  - 在 `:app` 新增 `GrayUpdateManager`，支持仅在主界面按需手动检查或每日静默检查 `stable` 灰度轨道（输入法键盘服务本体始终 100% 离线，绝不上传任何打字内容或设备标识）。
+  - 支持流式 HTTPS 下载 APK、强制比对服务端 `X-Content-SHA256` 完整性摘要并自动拉起 Android 8–15 / 鸿蒙系统安装器（含未知来源安装权限一键引导）。
+  - 在主界面「词库设置 → 关于软件」卡片新增灰度分组状态显示、自动检查开关与「检查灰度更新」按钮。
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

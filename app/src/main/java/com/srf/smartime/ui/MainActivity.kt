@@ -17,6 +17,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -28,6 +29,8 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.srf.engine.keyboard.ScaleMode
 import com.srf.engine.otp.OtpExtractor
+import com.srf.engine.update.GrayUpdateProtocol
+import com.srf.engine.update.UpdateCheckResult
 import com.srf.smartime.R
 import com.srf.smartime.SmartImeApp
 import com.srf.smartime.diy.DiyStickerActivity
@@ -44,6 +47,8 @@ import com.srf.smartime.prefs.VibrationProfile
 import com.srf.smartime.sticker.StickerAdapter
 import com.srf.smartime.sticker.StickerCommitHelper
 import com.srf.smartime.sticker.data.StickerItem
+import com.srf.smartime.update.GrayUpdateManager
+import java.io.File
 
 /**
  * 灵犀小屏输入法 v1.6 全能旗舰 4-Tab 主界面（对标讯飞 / 搜狗 / 微信输入法）：
@@ -57,6 +62,9 @@ class MainActivity : AppCompatActivity() {
     private enum class MainTab { HOME, SKIN, STICKER, SETTINGS }
 
     private lateinit var prefs: ImePreferences
+    private lateinit var grayUpdateManager: GrayUpdateManager
+    private var pendingInstallApk: File? = null
+    private var isCheckingUpdate: Boolean = false
     private var activeTab = MainTab.HOME
 
     // 页面容器
@@ -115,6 +123,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvOtpStatus: TextView
     private lateinit var tvTopVersionPill: TextView
     private lateinit var tvAboutVersion: TextView
+    private lateinit var tvUpdateCohortInfo: TextView
+    private lateinit var btnCheckUpdate: Button
 
     // 零权限相册选图做自定义皮肤
     private val pickSkinPhotoLauncher = registerForActivityResult(
@@ -135,6 +145,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = ImePreferences(this)
+        grayUpdateManager = GrayUpdateManager(this, prefs)
 
         bindViews()
         setupBottomNavigation()
@@ -153,11 +164,22 @@ class MainActivity : AppCompatActivity() {
         SmartImeApp.from(this).whenEngineReady {
             refreshAllDynamicData()
         }
+
+        // 启动主界面时可选静默检查灰度更新（12 小时内不重复打扰；输入法键盘服务本体始终 100% 离线）
+        val elapsedSinceCheck = System.currentTimeMillis() - prefs.lastUpdateCheckTimeMs
+        if (prefs.enableAutoUpdateCheck && elapsedSinceCheck >= 12L * 3600L * 1000L) {
+            triggerUpdateCheck(silent = true)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         refreshAllDynamicData()
+        val pending = pendingInstallApk
+        if (pending != null && pending.exists() && grayUpdateManager.canInstallPackages()) {
+            pendingInstallApk = null
+            grayUpdateManager.launchApkInstaller(this, pending)
+        }
     }
 
     private fun bindViews() {
@@ -215,6 +237,8 @@ class MainActivity : AppCompatActivity() {
         tvOtpStatus = findViewById(R.id.tv_otp_status)
         tvTopVersionPill = findViewById(R.id.tv_top_version_pill)
         tvAboutVersion = findViewById(R.id.tv_about_version)
+        tvUpdateCohortInfo = findViewById(R.id.tv_update_cohort_info)
+        btnCheckUpdate = findViewById(R.id.btn_check_update)
     }
 
     private fun setupBottomNavigation() {
@@ -675,10 +699,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // 关于 / 联系作者（版本号运行时动态读取，不硬编码）
+        // 关于 / 联系作者 & 灰度更新（版本号运行时动态读取，不硬编码）
         val runtimeVer = resolveAppVersionName()
         tvTopVersionPill.text = "v$runtimeVer"
         tvAboutVersion.text = "v$runtimeVer"
+        tvUpdateCohortInfo.text = "灰度更新通道：${prefs.updateChannel} · 匿名分组 #${grayUpdateManager.cohortBucket}（仅主界面检查更新，键盘本体始终离线）"
+
+        findViewById<SwitchCompat>(R.id.sw_auto_update_check).apply {
+            isChecked = prefs.enableAutoUpdateCheck
+            setOnCheckedChangeListener { _, checked -> prefs.enableAutoUpdateCheck = checked }
+        }
+        btnCheckUpdate.apply {
+            MotionEffects.attachSpringTouch(this)
+            setOnClickListener { triggerUpdateCheck(silent = false) }
+        }
 
         findViewById<Button>(R.id.btn_about_homepage).apply {
             MotionEffects.attachSpringTouch(this)
@@ -692,6 +726,138 @@ class MainActivity : AppCompatActivity() {
             MotionEffects.attachSpringTouch(this)
             setOnClickListener { openExternalUrl("mailto:$ABOUT_AUTHOR_EMAIL?subject=SmartScale-IME%20v$runtimeVer%20反馈") }
         }
+    }
+
+    private fun triggerUpdateCheck(silent: Boolean) {
+        if (isCheckingUpdate) return
+        isCheckingUpdate = true
+        val curVer = resolveAppVersionName()
+        if (!silent) {
+            btnCheckUpdate.isEnabled = false
+            btnCheckUpdate.text = "正在检查灰度更新…"
+        }
+
+        grayUpdateManager.checkForUpdate(currentVersion = curVer, channel = prefs.updateChannel) { outcome ->
+            isCheckingUpdate = false
+            btnCheckUpdate.isEnabled = true
+            btnCheckUpdate.text = "检查灰度更新"
+            if (isFinishing || isDestroyed) return@checkForUpdate
+
+            when (outcome) {
+                is GrayUpdateManager.CheckOutcome.UpdateAvailable -> {
+                    showUpdateAvailableDialog(outcome.info)
+                }
+                is GrayUpdateManager.CheckOutcome.UpToDate -> {
+                    if (!silent) {
+                        val hasNewerGray = GrayUpdateProtocol.compareVersions(outcome.latestVersion, outcome.currentVersion) > 0
+                        val msg = if (hasNewerGray && !outcome.eligible) {
+                            "当前为 v${outcome.currentVersion}；新版 v${outcome.latestVersion} 正在 ${outcome.rolloutPercent}% 灰度放量中，您的匿名分组 #${outcome.bucket} 暂未命中。"
+                        } else {
+                            "当前已是最新版本 v${outcome.currentVersion}（匿名灰度分组 #${outcome.bucket}）"
+                        }
+                        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                    }
+                }
+                is GrayUpdateManager.CheckOutcome.Error -> {
+                    if (!silent) {
+                        Toast.makeText(this, outcome.message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showUpdateAvailableDialog(info: UpdateCheckResult) {
+        val sizeStr = if (info.totalSizeBytes > 0) GrayUpdateProtocol.formatSizeHuman(info.totalSizeBytes) else "约 7MB"
+        val body = buildString {
+            appendLine("检测到新版本：v${info.latestVersion}（大小：$sizeStr）")
+            appendLine("灰度通道：${info.channel} · 当前放量 ${info.rolloutPercent}% · 命中分组 #${info.bucket}")
+            if (info.notes.isNotBlank()) {
+                appendLine()
+                appendLine("更新内容：")
+                append(info.notes)
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle("发现新版本 v${info.latestVersion}")
+            .setMessage(body)
+            .setPositiveButton("立即下载安装") { _, _ -> startApkDownloadFlow(info) }
+            .setNegativeButton("稍后再说", null)
+            .show()
+    }
+
+    private fun startApkDownloadFlow(info: UpdateCheckResult) {
+        val d = resources.displayMetrics.density
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((20 * d).toInt(), (16 * d).toInt(), (20 * d).toInt(), (8 * d).toInt())
+        }
+        val tvStatus = TextView(this).apply {
+            text = "正在连接 HTTPS 发布服务下载 v${info.latestVersion}…"
+            textSize = 13f
+            setTextColor(Color.parseColor("#334155"))
+        }
+        val pb = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            isIndeterminate = false
+        }
+        box.addView(tvStatus)
+        box.addView(pb, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = (10 * d).toInt() })
+
+        val dlg = AlertDialog.Builder(this)
+            .setTitle("下载更新包（SHA-256 校验）")
+            .setView(box)
+            .setCancelable(false)
+            .setNegativeButton("取消下载") { _, _ -> grayUpdateManager.cancelDownload() }
+            .create()
+        dlg.show()
+
+        grayUpdateManager.downloadAndVerifyApk(
+            info = info,
+            onProgress = { dl, total, pct ->
+                pb.progress = pct
+                val dlStr = GrayUpdateProtocol.formatSizeHuman(dl)
+                val totStr = if (total > 0) GrayUpdateProtocol.formatSizeHuman(total) else "?"
+                tvStatus.text = "已下载 $pct%（$dlStr / $totStr），完成后自动校验 SHA-256…"
+            },
+            onFinished = { outcome ->
+                if (dlg.isShowing) dlg.dismiss()
+                if (isFinishing || isDestroyed) return@downloadAndVerifyApk
+                when (outcome) {
+                    is GrayUpdateManager.DownloadOutcome.Success -> {
+                        if (grayUpdateManager.canInstallPackages()) {
+                            if (!grayUpdateManager.launchApkInstaller(this, outcome.apkFile)) {
+                                Toast.makeText(this, "无法拉起系统安装器，请检查系统设置", Toast.LENGTH_LONG).show()
+                            }
+                        } else {
+                            pendingInstallApk = outcome.apkFile
+                            AlertDialog.Builder(this)
+                                .setTitle("需要允许应用内安装更新")
+                                .setMessage("安装包已下载并通过 SHA-256 安全校验。请开启「允许来自此来源的应用」权限，返回后将自动继续安装 v${info.latestVersion}。")
+                                .setPositiveButton("前往开启") { _, _ ->
+                                    grayUpdateManager.openInstallUnknownAppsSettings(this)
+                                }
+                                .setNegativeButton("取消") { _, _ -> pendingInstallApk = null }
+                                .show()
+                        }
+                    }
+                    is GrayUpdateManager.DownloadOutcome.Cancelled -> {
+                        Toast.makeText(this, outcome.reason, Toast.LENGTH_SHORT).show()
+                    }
+                    is GrayUpdateManager.DownloadOutcome.Error -> {
+                        AlertDialog.Builder(this)
+                            .setTitle("更新下载失败")
+                            .setMessage(outcome.message)
+                            .setPositiveButton("确定", null)
+                            .show()
+                    }
+                }
+            }
+        )
     }
 
     private fun resolveAppVersionName(): String {
@@ -931,6 +1097,7 @@ class MainActivity : AppCompatActivity() {
             appendLine("输入法启用状态：${if (isImeEnabled()) "已启用 ✓" else "未启用 ✗"}")
             appendLine("当前默认输入法：${if (isImeSelected()) "灵犀小屏输入法 ✓" else "其他系统输入法"}")
             appendLine("当前模式：${prefs.inputLayoutMode.displayName} | 音效：${prefs.mechanicalSoundProfile.displayName} | 震动：${prefs.vibrationProfile.displayName}")
+            appendLine("灰度更新：${prefs.updateChannel} 通道 | 匿名分组 #${grayUpdateManager.cohortBucket} | v${resolveAppVersionName()}")
             appendLine("中文词库：${lex.charCount} 字 / ${lex.wordCount} 词 / ${lex.bigramCount} 词组联想")
             appendLine("英文词库：$enWords 词 | 离线手写字库：$hwTemplates 字模板")
             appendLine("加载耗时：${app.engineLoadTimeMs}ms | AI：${if (app.getTinyLm() != null) "已加载 ✓" else "未加载"}")

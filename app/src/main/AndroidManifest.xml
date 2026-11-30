@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 仅申请普通震动权限，零敏感权限，确保通过华为鸿蒙纯净模式与各大厂商安全审查 -->
+    <!-- 普通震动 + 仅主 App 手动/静默检查灰度更新联网与拉起安装权限（输入法键盘服务本体全程离线，零敏感权限，兼容鸿蒙纯净模式） -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".SmartImeApp"

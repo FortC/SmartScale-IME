@@ -1342,10 +1342,44 @@
                         android:textColor="#334155"
                         android:textSize="12sp" />
 
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="#E2E8F0" />
+
+                    <TextView
+                        android:id="@+id/tv_update_cohort_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="灰度更新通道：stable · 匿名分组 #00（仅主界面检查更新，键盘本体始终离线）"
+                        android:textColor="#475569"
+                        android:textSize="11.5sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_auto_update_check"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="打开主界面时自动静默检查灰度更新"
+                        android:textSize="12.5sp" />
+
+                    <Button
+                        android:id="@+id/btn_check_update"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="6dp"
+                        android:backgroundTint="@color/primary"
+                        android:text="检查灰度更新"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:orientation="horizontal">
 
                         <Button
